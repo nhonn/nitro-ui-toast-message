@@ -30,6 +30,13 @@ describe('Toaster', () => {
     toast.configure({ maxVisible: 3 })
   })
 
+  it('shows and updates a toast with an action', () => {
+    const id = toast('Deleted', { action: { label: 'Undo', onPress: () => {} } })
+    expect(toast('Deleted', { id, action: { label: 'Redo', onPress: () => {} } })).toBe(id)
+    expect(toast('Deleted', { id })).toBe(id)
+    expect(getToaster().count).toBe(1)
+  })
+
   it('rejects invalid options', () => {
     expect(() => toast('Bad', { duration: -1 })).toThrow()
     expect(() => toast.configure({ maxVisible: 0 })).toThrow()

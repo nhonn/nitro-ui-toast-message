@@ -12,6 +12,7 @@ final class ToastView: UIView {
   private let spinner = UIActivityIndicatorView(style: .medium)
   private let titleLabel = UILabel()
   private let messageLabel = UILabel()
+  private let actionButton = UIButton(configuration: .plain())
   private var expiry: DispatchWorkItem?
   private var isSwipedAway = false
 
@@ -47,7 +48,10 @@ final class ToastView: UIView {
     let texts = UIStackView(arrangedSubviews: [titleLabel, messageLabel])
     texts.axis = .vertical
     texts.spacing = 2
-    let row = UIStackView(arrangedSubviews: [iconView, spinner, texts])
+    actionButton.setContentHuggingPriority(.required, for: .horizontal)
+    actionButton.setContentCompressionResistancePriority(.required, for: .horizontal)
+    actionButton.addTarget(self, action: #selector(handleAction), for: .primaryActionTriggered)
+    let row = UIStackView(arrangedSubviews: [iconView, spinner, texts, actionButton])
     row.alignment = .center
     row.spacing = 12
     row.translatesAutoresizingMaskIntoConstraints = false
@@ -106,7 +110,26 @@ final class ToastView: UIView {
     spinner.color = accent
     if isLoading { spinner.startAnimating() } else { spinner.stopAnimating() }
 
+    var action = UIButton.Configuration.plain()
+    action.title = content.actionLabel
+    action.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+      var attributes = attributes
+      attributes.font = UIFontMetrics(forTextStyle: .subheadline).scaledFont(for: .systemFont(ofSize: 15, weight: .semibold))
+      return attributes
+    }
+    action.baseForegroundColor = accent
+    action.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 8, bottom: 6, trailing: 0)
+    actionButton.configuration = action
+    actionButton.isHidden = content.actionLabel == nil
+
     accessibilityLabel = content.message.isEmpty ? content.title : "\(content.title), \(content.message)"
+    // The toast is one VoiceOver element, so its button is offered as a custom action.
+    accessibilityCustomActions = content.actionLabel.map { label in
+      [UIAccessibilityCustomAction(name: label) { [weak self] _ in
+        self?.handleAction()
+        return true
+      }]
+    }
     scheduleExpiry()
   }
 
@@ -142,6 +165,10 @@ final class ToastView: UIView {
 
   @objc private func handleTap() {
     onEvent?(.pressed)
+  }
+
+  @objc private func handleAction() {
+    onEvent?(.action)
   }
 
   @objc private func handlePan(_ gesture: UIPanGestureRecognizer) {

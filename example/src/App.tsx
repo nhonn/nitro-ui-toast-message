@@ -78,6 +78,13 @@ export function App() {
       )
       .catch(() => {})
   }, [])
+  const undo = useCallback(
+    () =>
+      toast('Message deleted', {
+        action: { label: 'Undo', onPress: () => setStatus('Undid the delete') },
+      }),
+    [],
+  )
   const burst = useCallback(() => {
     for (let i = 1; i <= 6; i++) toast.info(`Queued toast ${i}`, { duration: 1500 })
   }, [])
@@ -106,6 +113,7 @@ export function App() {
         <Button title="Icon: bundled SVG" onPress={svgIcon} />
         <Button title="Icon: image URL" onPress={urlIcon} />
         <Button title="Promise with icon" onPress={promiseIcon} />
+        <Button title="Action: Undo" onPress={undo} />
         <Button title="Queue 6 toasts" onPress={burst} />
         <Button title="Dismiss all" onPress={dismissAll} />
       </ScrollViewContent>

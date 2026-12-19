@@ -12,4 +12,6 @@ export enum ToastDismissReason {
   Press,
   /** `Toaster.dismiss` or `Toaster.dismissAll` removed it. */
   Programmatic,
+  /** The user pressed its action button. */
+  Action,
 }

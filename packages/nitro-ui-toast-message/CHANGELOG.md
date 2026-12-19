@@ -4,6 +4,10 @@ All notable changes to `nitro-ui-toast-message` are documented here. The format 
 
 ## [Unreleased]
 
+### Added
+
+- Action buttons: `action: { label, onPress }` adds a button such as "Undo" to a toast. Pressing it calls `onPress` and dismisses the toast with the new `ToastDismissReason.Action`.
+
 ## [0.1.0] - 2026-12-19
 
 First release.

@@ -5,6 +5,13 @@
 
 namespace margelo::nitro::nitrouitoastmessage {
 
+namespace {
+  std::optional<Callback<void()>> onAction(const ToastOptions& options) {
+    if (!options.action.has_value()) return std::nullopt;
+    return options.action->onPress;
+  }
+} // namespace
+
 HybridToaster::HybridToaster(const HybridToastPresenterSpecCxx& presenter)
     : _presenter(presenter), _queue(static_cast<std::size_t>(_defaults.maxVisible)) {}
 
@@ -30,7 +37,7 @@ std::string HybridToaster::show(const ToastOptions& options) {
   const ToastQueue::Added added = _queue.add(id, static_cast<int>(position));
   content.key = added.key;
   if (added.isNew) {
-    _records.emplace(added.key, Record{std::move(content), options.dismissOnPress.value_or(false), options.onPress, options.onDismiss});
+    _records.emplace(added.key, Record{std::move(content), options.dismissOnPress.value_or(false), options.onPress, onAction(options), options.onDismiss});
     if (added.visible) present(added.key);
     return id;
   }
@@ -39,6 +46,8 @@ std::string HybridToaster::show(const ToastOptions& options) {
   record.content = std::move(content);
   if (options.dismissOnPress.has_value()) record.dismissOnPress = *options.dismissOnPress;
   if (options.onPress.has_value()) record.onPress = options.onPress;
+  // The button follows the content, which drops it when the update has no action.
+  record.onAction = onAction(options);
   if (options.onDismiss.has_value()) record.onDismiss = options.onDismiss;
   if (added.visible) _presenter.update(record.content);
   return id;
@@ -87,6 +96,13 @@ void HybridToaster::handleEvent(double key, ToastEvent event) {
       const bool dismissOnPress = it->second.dismissOnPress;
       if (it->second.onPress.has_value()) (*it->second.onPress)();
       if (dismissOnPress) finish(key, ToastDismissReason::PRESS, true);
+      break;
+    }
+    case ToastEvent::ACTION: {
+      // Copy first: the callback may show or dismiss toasts, which changes _records.
+      std::optional<Callback<void()>> onAction = it->second.onAction;
+      if (onAction.has_value()) (*onAction)();
+      finish(key, ToastDismissReason::ACTION, true);
       break;
     }
     case ToastEvent::SWIPED:

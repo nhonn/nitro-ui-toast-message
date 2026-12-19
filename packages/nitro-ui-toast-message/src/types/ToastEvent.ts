@@ -9,4 +9,6 @@ export enum ToastEvent {
   Swiped,
   /** The toast's duration elapsed. It stays on screen until the Toaster dismisses it. */
   Expired,
+  /** The user pressed the action button. It stays on screen until the Toaster dismisses it. */
+  Action,
 }

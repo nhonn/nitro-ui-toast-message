@@ -29,6 +29,7 @@ private:
     ToastContent content;
     bool dismissOnPress;
     std::optional<Callback<void()>> onPress;
+    std::optional<Callback<void()>> onAction;
     std::optional<Callback<void(ToastDismissReason)>> onDismiss;
   };
 

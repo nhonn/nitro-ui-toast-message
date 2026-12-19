@@ -1,3 +1,4 @@
+import type { ToastAction } from './ToastAction'
 import type { ToastDismissReason } from './ToastDismissReason'
 import type { ToastPosition } from './ToastPosition'
 import type { ToastStyle } from './ToastStyle'
@@ -36,6 +37,12 @@ export interface ToastOptions {
   /** Dismisses the toast with {@linkcode ToastDismissReason.Press} after `onPress`. Default: `false`. */
   dismissOnPress?: boolean
   onPress?: () => void
+  /**
+   * Adds a button, such as "Undo", at the end of the toast. Pressing it calls `onPress` and
+   * dismisses the toast with {@linkcode ToastDismissReason.Action}. An update without `action`
+   * removes the button.
+   */
+  action?: ToastAction
   /** Called once when the toast leaves the screen or the queue. Not called when it is updated. */
   onDismiss?: (reason: ToastDismissReason) => void
 }

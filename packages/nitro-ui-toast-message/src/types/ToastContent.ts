@@ -27,4 +27,6 @@ export interface ToastContent {
   accentColor?: number
   /** Name of a native image, or of one sent with {@linkcode ToastPresenter.registerIcon}. */
   icon?: string
+  /** Title of the action button; none when missing. */
+  actionLabel?: string
 }

@@ -74,7 +74,10 @@ ToastContent ToastDefaults::resolve(double key, const ToastOptions& options) con
                       options.showIcon.value_or(type != ToastType::DEFAULT || options.icon.has_value()),
                       options.enableSwipeToDismiss.value_or(enableSwipeToDismiss), options.enableHaptics.value_or(enableHaptics),
                       firstOf(own.backgroundColor, style.backgroundColor), firstOf(own.titleColor, style.titleColor),
-                      firstOf(own.messageColor, style.messageColor), firstOf(own.accentColor, style.accentColor), options.icon);
+                      firstOf(own.messageColor, style.messageColor), firstOf(own.accentColor, style.accentColor), options.icon,
+                      // An empty label would be an invisible tap target, so it shows no button.
+                      options.action.has_value() && !options.action->label.empty() ? std::optional<std::string>(options.action->label)
+                                                                                    : std::nullopt);
 }
 
 } // namespace margelo::nitro::nitrouitoastmessage

@@ -81,6 +81,7 @@ Sets defaults for later toasts. Fields you leave out keep their current value.
 | `showIcon`             | `boolean`                              | `true` except `Default` | Also `true` when `icon` is set.                                |
 | `dismissOnPress`       | `boolean`                              | `false`                 | Dismisses after `onPress`, with reason `Press`.                |
 | `onPress`              | `() => void`                           |                         |                                                                |
+| `action`               | `{ label: string, onPress: () => void }` |                       | A button such as "Undo". Pressing it calls its `onPress`, then dismisses with reason `Action`. |
 | `onDismiss`            | `(reason: ToastDismissReason) => void` |                         | Called once when the toast leaves. Not called on update.       |
 
 Invalid values throw and leave nothing queued: a negative or non-finite `duration`, `offset` or `cornerRadius`, or a `maxVisible` below 1.
@@ -123,7 +124,7 @@ Colors are `0xRRGGBBAA` numbers, like NitroUI's color props. Missing fields keep
 | -------------------- | ------------------------------------------------------- |
 | `ToastType`          | `Default`, `Success`, `Error`, `Warning`, `Info`, `Loading` |
 | `ToastPosition`      | `Top`, `Bottom`                                         |
-| `ToastDismissReason` | `Timeout`, `Swipe`, `Press`, `Programmatic`             |
+| `ToastDismissReason` | `Timeout`, `Swipe`, `Press`, `Programmatic`, `Action`   |
 
 ## `Toaster` {#toaster}
 

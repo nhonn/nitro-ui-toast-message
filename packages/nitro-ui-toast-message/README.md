@@ -48,6 +48,9 @@ toast('Custom', {
   onDismiss: (reason) => console.log(ToastDismissReason[reason]),
 })
 
+// A button at the end of the toast. Pressing it calls onPress, then dismisses the toast.
+toast('Message deleted', { action: { label: 'Undo', onPress: () => restore() } })
+
 toast.dismiss(id) // one toast
 toast.dismiss() // every toast, including queued ones
 ```
@@ -88,6 +91,7 @@ toast.configure({ position: ToastPosition.Top, duration: 4000, maxVisible: 3, of
 | `showIcon`             | `boolean`                              | `true` except `Default` |
 | `dismissOnPress`       | `boolean`                              | `false`                 |
 | `onPress`              | `() => void`                           |                         |
+| `action`               | `{ label, onPress }`                   | none                    |
 | `onDismiss`            | `(reason: ToastDismissReason) => void` | called once per toast   |
 
 `ToastStyle` colors are `0xRRGGBBAA` numbers, like NitroUI's color props: `backgroundColor`, `titleColor`, `messageColor`, `accentColor` (icon and spinner), plus `cornerRadius` in points. Missing colors follow light and dark mode. Without `backgroundColor`, iOS 26+ draws Liquid Glass (a blur on older iOS). Android defaults to Material 3 colors, using the wallpaper's dynamic colors on Android 12+.
@@ -108,7 +112,9 @@ Named icons are tinted with `accentColor`; images keep their colors. An image or
 
 Invalid values (negative `duration`, `maxVisible` below 1) throw, and leave nothing queued.
 
-`ToastDismissReason` is `Timeout`, `Swipe`, `Press` or `Programmatic`. Updating a toast by id does not call `onDismiss`.
+`action` adds a button tinted with `accentColor`. Pressing it calls its `onPress`, then dismisses the toast with `ToastDismissReason.Action`. An update without `action` removes the button. VoiceOver offers it as a custom action.
+
+`ToastDismissReason` is `Timeout`, `Swipe`, `Press`, `Programmatic` or `Action`. Updating a toast by id does not call `onDismiss`.
 
 ### `Toaster`
 

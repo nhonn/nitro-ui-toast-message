@@ -15,6 +15,8 @@ import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -43,6 +45,7 @@ internal class ToastView(context: Context, content: ToastContent) : LinearLayout
   private val spinner = ProgressBar(context, null, android.R.attr.progressBarStyleSmall)
   private val title = TextView(context)
   private val message = TextView(context)
+  private val action = TextView(context)
   private val backgroundShape = GradientDrawable()
   private val badgeShape = GradientDrawable().apply { shape = GradientDrawable.OVAL }
   private val handler = Handler(Looper.getMainLooper())
@@ -59,6 +62,8 @@ internal class ToastView(context: Context, content: ToastContent) : LinearLayout
     gravity = Gravity.CENTER_VERTICAL
     setPadding(dp(16), dp(14), dp(16), dp(14))
     background = backgroundShape
+    // The action button's negative end margin reaches into the padding; don't clip it.
+    clipToPadding = false
     elevation = dp(6).toFloat()
     isClickable = true
     accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
@@ -82,6 +87,29 @@ internal class ToastView(context: Context, content: ToastContent) : LinearLayout
     texts.addView(title)
     texts.addView(message, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(2) })
     addView(texts, LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+    // An M3 text button: labelLarge on a borderless ripple, at least 48dp tall to be easy to hit.
+    action.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+    action.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+    action.gravity = Gravity.CENTER
+    action.minHeight = dp(48)
+    action.setPadding(dp(12), 0, dp(12), 0)
+    action.background = TypedValue().let { value ->
+      val resolved = context.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, value, true)
+      if (resolved && value.resourceId != 0) context.getDrawable(value.resourceId) else null
+    }
+    action.setOnClickListener { onEvent?.invoke(ToastEvent.ACTION) }
+    // TalkBack announces it as a button, not plain text.
+    action.accessibilityDelegate = object : View.AccessibilityDelegate() {
+      override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(host, info)
+        info.className = Button::class.java.name
+      }
+    }
+    addView(action, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+      marginStart = dp(8)
+      marginEnd = -dp(8)
+    })
     apply(content)
   }
 
@@ -109,6 +137,10 @@ internal class ToastView(context: Context, content: ToastContent) : LinearLayout
     badge.setTextColor(background)
     spinner.visibility = if (content.showIcon && content.type == ToastType.LOADING) VISIBLE else GONE
     spinner.indeterminateTintList = ColorStateList.valueOf(accent)
+
+    action.text = content.actionLabel
+    action.setTextColor(accent)
+    action.visibility = if (content.actionLabel == null) GONE else VISIBLE
 
     contentDescription = if (content.message.isEmpty()) content.title else "${content.title}, ${content.message}"
     scheduleExpiry()
@@ -143,6 +175,28 @@ internal class ToastView(context: Context, content: ToastContent) : LinearLayout
     return true
   }
 
+  /** Blocks the action button while hiding, and takes over a swipe that starts on it. */
+  override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
+    if (isSwipedAway || !isEnabled) return true
+    when (event.actionMasked) {
+      // The button may consume DOWN, so onTouchEvent would never see it: start tracking here.
+      MotionEvent.ACTION_DOWN -> startTracking(event)
+      MotionEvent.ACTION_MOVE -> {
+        velocity?.addMovement(event)
+        return content.enableSwipeToDismiss && hypot(event.rawX - downX, event.rawY - downY) > touchSlop
+      }
+    }
+    return false
+  }
+
+  private fun startTracking(event: MotionEvent) {
+    downX = event.rawX
+    downY = event.rawY
+    isDragging = false
+    velocity?.recycle()
+    velocity = VelocityTracker.obtain().also { it.addMovement(event) }
+  }
+
   @SuppressLint("ClickableViewAccessibility")
   override fun onTouchEvent(event: MotionEvent): Boolean {
     // A hiding toast (disabled by hide()) drops its gesture so no late PRESSED/SWIPED fires.
@@ -155,12 +209,7 @@ internal class ToastView(context: Context, content: ToastContent) : LinearLayout
     val dx = event.rawX - downX
     val dy = event.rawY - downY
     when (event.actionMasked) {
-      MotionEvent.ACTION_DOWN -> {
-        downX = event.rawX
-        downY = event.rawY
-        isDragging = false
-        velocity = VelocityTracker.obtain().also { it.addMovement(event) }
-      }
+      MotionEvent.ACTION_DOWN -> startTracking(event)
       MotionEvent.ACTION_MOVE -> {
         velocity?.addMovement(event)
         if (!isDragging && content.enableSwipeToDismiss && hypot(dx, dy) > touchSlop) {

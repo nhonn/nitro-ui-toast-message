@@ -1,0 +1,62 @@
+---
+title: Quick start
+description: Show your first toast in a NitroUI app.
+sidebar:
+  order: 2
+---
+
+```ts
+import { toast } from 'nitro-ui-toast-message'
+
+toast('Copied')
+toast.success('Saved', { message: 'Your changes are live.' })
+toast.error('Upload failed', { dismissOnPress: true })
+```
+
+Each call shows a toast right away and returns its id. When more than `maxVisible` toasts share a position, later ones wait in a queue.
+
+## Update a toast
+
+Pass the id of a toast that is still queued or on screen, and it updates in place:
+
+```ts
+const id = toast.loading('Uploading…')
+// later
+toast.success('Uploaded', { id })
+```
+
+`toast.promise` does this for you, and resolves or rejects like the promise you pass:
+
+```ts
+const user = await toast.promise(fetchUser(), {
+  loading: 'Loading profile…',
+  success: (user) => `Welcome, ${user.name}`,
+  error: 'Could not load your profile',
+})
+```
+
+## Set defaults
+
+Call `configure` once, for example at startup. Fields you leave out keep their current value.
+
+```ts
+import { toast, ToastPosition } from 'nitro-ui-toast-message'
+
+toast.configure({
+  position: ToastPosition.Bottom,
+  duration: 3000,
+  maxVisible: 2,
+  style: { cornerRadius: 20 },
+})
+```
+
+## Dismiss
+
+```ts
+toast.dismiss(id) // one toast
+toast.dismiss() // every toast, including queued ones
+```
+
+## Next
+
+See the [API reference](/api/nitro-ui-toast-message) for every option.

@@ -1,0 +1,120 @@
+---
+title: API reference
+description: The toast functions, their options and styles, and the Toaster core.
+---
+
+```ts
+import { toast, ToastType, ToastPosition, ToastDismissReason } from 'nitro-ui-toast-message'
+```
+
+## `toast` {#toast}
+
+```ts
+toast(title: string, options?: ToastInput): string
+toast.success(title: string, options?: ToastInput): string
+toast.error(title: string, options?: ToastInput): string
+toast.warning(title: string, options?: ToastInput): string
+toast.info(title: string, options?: ToastInput): string
+toast.loading(title: string, options?: ToastInput): string
+```
+
+Shows a toast and returns its id. `toast()` has no icon. The other functions set the type, which picks the icon, accent color and haptic. A `loading` toast shows a spinner and stays until it is updated or dismissed, unless you set a `duration`.
+
+`ToastInput` is `ToastOptions` without `title` and `type`.
+
+## `toast.promise` {#promise}
+
+```ts
+toast.promise<T>(
+  promise: Promise<T>,
+  messages: {
+    loading: string
+    success: string | ((value: T) => string)
+    error: string | ((error: unknown) => string)
+  },
+  options?: ToastInput,
+): Promise<T>
+```
+
+Shows a loading toast, then updates it to a success or error toast when `promise` settles. Returns a promise that resolves or rejects like `promise`.
+
+## `toast.dismiss` {#dismiss}
+
+```ts
+toast.dismiss(id?: string): void
+```
+
+Dismisses one toast on screen or in the queue, or every toast when `id` is left out. Unknown ids are ignored.
+
+## `toast.configure` {#configure}
+
+```ts
+toast.configure(config: ToasterConfig): void
+```
+
+Sets defaults for later toasts. Fields you leave out keep their current value.
+
+| Field                  | Type            | Default | Description                                         |
+| ---------------------- | --------------- | ------- | --------------------------------------------------- |
+| `position`             | `ToastPosition` | `Top`   | The stack new toasts join.                          |
+| `duration`             | `number`        | `4000`  | Milliseconds on screen. `0` keeps toasts until dismissed. |
+| `maxVisible`           | `number`        | `3`     | Toasts on screen per position. The rest wait in order. |
+| `offset`               | `number`        | `8`     | Points from the safe-area edge.                     |
+| `style`                | `ToastStyle`    |         | Merged under each toast's own `style`.              |
+| `enableSwipeToDismiss` | `boolean`       | `true`  |                                                     |
+| `enableHaptics`        | `boolean`       | `true`  |                                                     |
+
+## `ToastOptions` {#toastoptions}
+
+| Option                 | Type                                   | Default                 | Description                                                    |
+| ---------------------- | -------------------------------------- | ----------------------- | -------------------------------------------------------------- |
+| `title`                | `string`                               | required                |                                                                |
+| `message`              | `string`                               |                         | Second line, in a lighter color.                               |
+| `id`                   | `string`                               | generated               | Reusing the id of a live toast updates it in place.            |
+| `type`                 | `ToastType`                            | `Default`               |                                                                |
+| `position`             | `ToastPosition`                        | config                  | Ignored on update: a toast stays in its stack.                 |
+| `duration`             | `number`                               | config                  | Milliseconds. `0` keeps it until dismissed.                    |
+| `style`                | `ToastStyle`                           | platform colors         |                                                                |
+| `enableSwipeToDismiss` | `boolean`                              | config                  |                                                                |
+| `enableHaptics`        | `boolean`                              | config                  | Plays a haptic matching the type when the toast appears.       |
+| `showIcon`             | `boolean`                              | `true` except `Default` |                                                                |
+| `dismissOnPress`       | `boolean`                              | `false`                 | Dismisses after `onPress`, with reason `Press`.                |
+| `onPress`              | `() => void`                           |                         |                                                                |
+| `onDismiss`            | `(reason: ToastDismissReason) => void` |                         | Called once when the toast leaves. Not called on update.       |
+
+Invalid values throw and leave nothing queued: a negative or non-finite `duration`, `offset` or `cornerRadius`, or a `maxVisible` below 1.
+
+## `ToastStyle` {#toaststyle}
+
+Colors are `0xRRGGBBAA` numbers, like NitroUI's color props. Missing fields keep the platform default, which follows light and dark mode.
+
+| Field             | Type     | Description                                         |
+| ----------------- | -------- | --------------------------------------------------- |
+| `backgroundColor` | `number` |                                                     |
+| `titleColor`      | `number` |                                                     |
+| `messageColor`    | `number` |                                                     |
+| `accentColor`     | `number` | Tints the icon and spinner. Defaults to the type's color. |
+| `cornerRadius`    | `number` | Points. Default: 14.                                |
+
+## Enums {#enums}
+
+| Enum                 | Members                                                 |
+| -------------------- | ------------------------------------------------------- |
+| `ToastType`          | `Default`, `Success`, `Error`, `Warning`, `Info`, `Loading` |
+| `ToastPosition`      | `Top`, `Bottom`                                         |
+| `ToastDismissReason` | `Timeout`, `Swipe`, `Press`, `Programmatic`             |
+
+## `Toaster` {#toaster}
+
+```ts
+class Toaster {
+  constructor(presenter: ToastPresenter)
+  show(options: ToastOptions): string
+  dismiss(id: string): void
+  dismissAll(): void
+  configure(config: ToasterConfig): void
+  readonly count: number
+}
+```
+
+The C++ HybridObject behind `toast`. `getToaster()` returns the shared instance that `toast` uses, created on first use. `count` is the number of toasts on screen plus queued ones. Create your own with `new Toaster(new ToastPresenter())` only if you need a separate queue.

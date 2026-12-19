@@ -1,0 +1,55 @@
+---
+title: Overview
+description: Fast, customizable native toast messages for NitroUI apps, built on Nitro 1.0.
+sidebar:
+  order: 0
+---
+
+
+Native toast messages for [NitroUI](https://nitro-ui.com) apps. A C++ core queues the toasts, and UIKit and Android views draw them. All of it sits behind one typed TypeScript API.
+
+```sh
+bun add nitro-ui-toast-message
+```
+
+<CardGrid>
+  <Card title="One-line toasts" icon="ph:lightning" href="/api/nitro-ui-toast-message#toast">
+    `toast.success('Saved')` from anywhere. No provider, no component to mount.
+  </Card>
+  <Card title="Update in place" icon="ph:arrows-clockwise" href="/api/nitro-ui-toast-message#promise">
+    Reuse an `id`, or let `toast.promise()` turn a loading toast into its result.
+  </Card>
+  <Card title="Customizable" icon="ph:palette" href="/api/nitro-ui-toast-message#toastoptions">
+    Position, duration, colors, corner radius, icons, swipe, haptics and queue size.
+  </Card>
+  <Card title="Native tests" icon="ph:shield-check" href="/resources/example-app">
+    Harness tests run inside the example app on a simulator and an emulator.
+  </Card>
+</CardGrid>
+
+## What you get
+
+| Capability   | What it does                                                                                   |
+| ------------ | ---------------------------------------------------------------------------------------------- |
+| Toast types  | `Default`, `Success`, `Error`, `Warning`, `Info` and `Loading`, each with its own icon, color and haptic. |
+| Stacks       | Top and bottom stacks. Up to `maxVisible` toasts per stack; the rest wait in order.            |
+| Gestures     | Swipe to dismiss, tap for `onPress`, optional dismiss on tap. Timers pause while dragging.     |
+| Callbacks    | `onDismiss` reports why: timeout, swipe, press or programmatic.                                |
+| Accessibility | VoiceOver and TalkBack announce toasts; iOS respects Reduce Motion and Dynamic Type.          |
+
+## How it works {#how-it-works}
+
+- **C++ `Toaster`** owns ids, the per-position queue, defaults, validation and your callbacks. Both platforms share it, so queueing behaves the same on iOS and Android.
+- **Swift and Kotlin `ToastPresenter`** only draw: views, stack animations, gestures, the expiry timer and haptics.
+- On iOS, toasts appear in an overlay window that only takes touches on a toast and is hidden while no toast is shown. On Android, they appear in an overlay on the NitroUI Activity that passes other touches through and survives Activity recreation.
+- Every call is a direct JSI call on the main thread, where NitroUI runs JavaScript. There is no bridge, no serialization and no thread hop.
+
+## Requirements
+
+- `nitro-ui-renderer` 0.6.1 or newer, the package's peer dependency.
+- `nitro-core` `1.0.0-alpha.nightly.137.gd4793c40b8b8`, the nightly NitroUI 0.6.1 pins.
+
+## Next steps
+
+1. [Install the package](/getting-started/installation).
+2. Follow the [quick start](/getting-started/quick-start) to show your first toast.

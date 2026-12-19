@@ -47,6 +47,7 @@ final class HybridToastPresenter: HybridToastPresenterSpec {
   func update(content: ToastContent) throws {
     guard let view = views[content.key] else { return }
     view.apply(content)
+    UIAccessibility.post(notification: .announcement, argument: view.accessibilityLabel)
     layout(stackAt: view.content.position, animated: true)
   }
 

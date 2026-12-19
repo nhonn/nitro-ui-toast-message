@@ -14,7 +14,11 @@ double HybridToaster::getCount() {
 
 std::string HybridToaster::show(const ToastOptions& options) {
   std::string id = options.id.value_or("");
-  if (id.empty()) id = "toast-" + std::to_string(_nextId++);
+  // A generated id must not take over a caller-supplied one.
+  if (id.empty()) {
+    do id = "toast-" + std::to_string(_nextId++);
+    while (_queue.find(id) != nullptr);
+  }
 
   const ToastQueue::Entry* existing = _queue.find(id);
   // An update keeps the toast's position, so it never jumps between stacks.

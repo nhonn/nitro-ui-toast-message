@@ -20,6 +20,7 @@
     "!src/**/*.test.ts",
     "ios",
     "android",
+    "cpp",
     "nitro.json",
     "Package.swift",
     "README.md",

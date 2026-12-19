@@ -123,7 +123,13 @@ internal class ToastView(context: Context, content: ToastContent) : LinearLayout
 
   @SuppressLint("ClickableViewAccessibility")
   override fun onTouchEvent(event: MotionEvent): Boolean {
-    if (isSwipedAway) return false
+    // A hiding toast (disabled by hide()) drops its gesture so no late PRESSED/SWIPED fires.
+    if (isSwipedAway || !isEnabled) {
+      velocity?.recycle()
+      velocity = null
+      isDragging = false
+      return false
+    }
     val dx = event.rawX - downX
     val dy = event.rawY - downY
     when (event.actionMasked) {

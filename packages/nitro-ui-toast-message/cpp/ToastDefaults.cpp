@@ -15,8 +15,20 @@ namespace {
     }
   }
 
+  // iOS converts colors with Int64(value), which traps on NaN, Infinity or out-of-range values.
+  void requireColor(const std::optional<double>& value, const char* name) {
+    if (value.has_value() && !(std::isfinite(*value) && *value >= 0 && *value <= 0xFFFFFFFF)) {
+      throw std::invalid_argument(std::string(name) + " must be a finite number in 0...0xFFFFFFFF.");
+    }
+  }
+
   void validate(const std::optional<ToastStyle>& style) {
-    if (style.has_value()) requireNonNegative(style->cornerRadius, "style.cornerRadius");
+    if (!style.has_value()) return;
+    requireNonNegative(style->cornerRadius, "style.cornerRadius");
+    requireColor(style->backgroundColor, "style.backgroundColor");
+    requireColor(style->titleColor, "style.titleColor");
+    requireColor(style->messageColor, "style.messageColor");
+    requireColor(style->accentColor, "style.accentColor");
   }
 
   template <typename T>
@@ -37,7 +49,13 @@ void ToastDefaults::apply(const ToasterConfig& config) {
   if (config.duration.has_value()) duration = *config.duration;
   if (config.maxVisible.has_value()) maxVisible = std::floor(*config.maxVisible);
   if (config.offset.has_value()) offset = *config.offset;
-  if (config.style.has_value()) style = *config.style;
+  if (config.style.has_value()) {
+    // Missing style fields keep their current value.
+    const ToastStyle& next = *config.style;
+    style = ToastStyle(firstOf(next.backgroundColor, style.backgroundColor), firstOf(next.titleColor, style.titleColor),
+                       firstOf(next.messageColor, style.messageColor), firstOf(next.accentColor, style.accentColor),
+                       firstOf(next.cornerRadius, style.cornerRadius));
+  }
   if (config.enableSwipeToDismiss.has_value()) enableSwipeToDismiss = *config.enableSwipeToDismiss;
   if (config.enableHaptics.has_value()) enableHaptics = *config.enableHaptics;
 }

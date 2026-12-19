@@ -1,0 +1,13 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "environment": "bare",
+  "cxxNamespace": ["nitrouitoastmessage"],
+  "apple": {
+    "moduleName": "NitroUiToastMessage"
+  },
+  "android": {
+    "namespace": ["nitrouitoastmessage"],
+    "cxxLibName": "NitroUiToastMessage"
+  },
+  "ignorePaths": ["**/node_modules", "**/.build", "**/.swiftpm"]
+}

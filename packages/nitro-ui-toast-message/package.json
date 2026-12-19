@@ -1,0 +1,63 @@
+{
+  "name": "nitro-ui-toast-message",
+  "version": "0.0.0",
+  "description": "Fast, customizable native toast messages for NitroUI apps, built with Nitro 1.0.",
+  "type": "module",
+  "module": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./package.json": "./package.json"
+  },
+  "imports": {
+    "#nitro/*": "./nitrogen/generated/shared/javascript/*.cjs"
+  },
+  "files": [
+    "src",
+    "!src/**/*.test.ts",
+    "ios",
+    "android",
+    "nitro.json",
+    "Package.swift",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "specs": "bun run --bun nitrogen",
+    "typecheck": "bun check"
+  },
+  "dependencies": {
+    "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8"
+  },
+  "peerDependencies": {
+    "nitro-ui-renderer": ">=0.6.1"
+  },
+  "devDependencies": {
+    "nitrogen": "1.0.0-alpha.nightly.137.gd4793c40b8b8"
+  },
+  "keywords": [
+    "nitro-ui",
+    "nitro",
+    "nitro-modules",
+    "ios",
+    "android"
+  ],
+  "license": "MIT",
+  "author": "Noah Nguyen <noahnguyen078@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nhonn/nitro-ui-toast-message.git",
+    "directory": "packages/nitro-ui-toast-message"
+  },
+  "homepage": "https://github.com/nhonn/nitro-ui-toast-message#readme",
+  "bugs": {
+    "url": "https://github.com/nhonn/nitro-ui-toast-message/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

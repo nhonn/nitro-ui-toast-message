@@ -35,6 +35,14 @@ const user = await toast.promise(fetchUser(), {
 })
 ```
 
+## Add an action
+
+A button at the end of the toast, such as "Undo". Pressing it calls its `onPress`, then dismisses the toast with reason `Action`:
+
+```ts
+toast('Message deleted', { action: { label: 'Undo', onPress: () => restore() } })
+```
+
 ## Set defaults
 
 Call `configure` once, for example at startup. Fields you leave out keep their current value.

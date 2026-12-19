@@ -4,9 +4,16 @@ All notable changes to `nitro-ui-toast-message` are documented here. The format 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-19
+
 ### Added
 
-- Action buttons: `action: { label, onPress }` adds a button such as "Undo" to a toast. Pressing it calls `onPress` and dismisses the toast with the new `ToastDismissReason.Action`.
+- Action buttons: `action: { label, onPress }` adds a button such as "Undo" to a toast. Pressing it calls `onPress` and dismisses the toast with the new `ToastDismissReason.Action`. An empty label shows no button, and an update without `action` removes it. TalkBack announces the Android button as a button, and a swipe that starts on it still dismisses the toast.
+
+### Documentation
+
+- A feature table with iOS and Android support in the READMEs and on the docs site's Overview page.
+- npm keywords, and the package homepage now points at the docs site.
 
 ## [0.1.0] - 2026-12-19
 
@@ -21,5 +28,6 @@ First release.
 - Custom icons through `icon`: a native image name (SF Symbol, asset or drawable), an image URL, or an `ImageLoader`. A toast shows its type icon until the image loads. A failed load is logged and retried on the next toast.
 - Per-toast and default styling with `ToastStyle`. Colors that are not finite or out of range are rejected.
 
-[Unreleased]: https://github.com/nhonn/nitro-ui-toast-message/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/nhonn/nitro-ui-toast-message/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/nhonn/nitro-ui-toast-message/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/nhonn/nitro-ui-toast-message/releases/tag/v0.1.0

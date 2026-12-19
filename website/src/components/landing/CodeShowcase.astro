@@ -24,6 +24,15 @@ await toast.promise(sync(), {
 })`,
   },
   {
+    id: "action",
+    label: "Action",
+    code: `import { toast } from 'nitro-ui-toast-message'
+
+toast('Message deleted', {
+  action: { label: 'Undo', onPress: () => restore() },
+})`,
+  },
+  {
     id: "custom",
     label: "Custom",
     code: `import { toast, ToastPosition } from 'nitro-ui-toast-message'

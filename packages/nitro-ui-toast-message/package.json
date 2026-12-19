@@ -1,6 +1,6 @@
 {
   "name": "nitro-ui-toast-message",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Fast, customizable native toast messages for NitroUI apps, built with Nitro 1.0.",
   "type": "module",
   "module": "./src/index.ts",

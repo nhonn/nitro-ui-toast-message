@@ -2,6 +2,27 @@
 
 Native toast messages for [NitroUI](https://nitro-ui.com) apps: a C++ queue with UIKit and Android view presenters, built on Nitro 1.0 (`nitro-core`).
 
+## Features
+
+| Feature                                                   | iOS                             | Android                   |
+| --------------------------------------------------------- | ------------------------------- | ------------------------- |
+| Types: default, success, error, warning, info, loading    | ✅                              | ✅                        |
+| Update in place by `id`, `toast.promise()`                | ✅                              | ✅                        |
+| Title and message                                         | ✅                              | ✅                        |
+| Action button (such as "Undo")                            | ✅                              | ✅                        |
+| Custom icons: native name, image URL, imported SVG or PNG | ✅ SF Symbols, asset catalog    | ✅ Drawable resources     |
+| Top and bottom stacks, `maxVisible` queue                 | ✅                              | ✅                        |
+| Duration, or sticky until dismissed                       | ✅                              | ✅                        |
+| Swipe to dismiss, tap, dismiss on tap                     | ✅                              | ✅                        |
+| `onDismiss` with the reason                               | ✅                              | ✅                        |
+| Colors, corner radius, offset                             | ✅                              | ✅                        |
+| Default background                                        | ✅ Liquid Glass (iOS 26+), blur | ✅ Light and dark surface |
+| Haptics per type                                          | ✅                              | ✅                        |
+| Screen reader announcements                               | ✅ VoiceOver                    | ✅ TalkBack               |
+| Text scaling                                              | ✅ Dynamic Type                 | ✅ Font scale (`sp`)      |
+| Reduced motion                                            | ✅ Reduce Motion                | ✅ System animation scale |
+| Global defaults with `toast.configure()`                  | ✅                              | ✅                        |
+
 ## Install
 
 ```sh

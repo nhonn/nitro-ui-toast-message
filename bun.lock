@@ -12,10 +12,10 @@
     "example": {
       "name": "nitro-ui-toast-message-example",
       "dependencies": {
-        "nitro-ui-toast-message": "workspace:*",
         "nitro-ui-cli": "0.6.1",
         "nitro-ui-core": "0.6.1",
         "nitro-ui-renderer": "0.6.1",
+        "nitro-ui-toast-message": "workspace:*",
         "react": "19.3.0",
       },
       "devDependencies": {
@@ -26,7 +26,7 @@
     },
     "packages/nitro-ui-toast-message": {
       "name": "nitro-ui-toast-message",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "dependencies": {
         "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8",
       },
@@ -279,10 +279,6 @@
 
     "nitro-networking": ["nitro-networking@0.6.1", "", { "dependencies": { "event-target-shim": "5.0.1", "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8", "web-streams-polyfill": "4.2.0" } }, "sha512-dKLbFgsE8gcjRfUBe56OtB1mgkpS9yYYTpNgJZ+AhZystWXrZR1tteXq1uRsO1tBlwYVzXh5vt5cI/KGtS9Mig=="],
 
-    "nitro-ui-toast-message": ["nitro-ui-toast-message@workspace:packages/nitro-ui-toast-message"],
-
-    "nitro-ui-toast-message-example": ["nitro-ui-toast-message-example@workspace:example"],
-
     "nitro-ui-bundler": ["nitro-ui-bundler@0.6.1", "", { "dependencies": { "launch-editor": "^2.14.1", "nitro-hermes": "0.6.1", "nitro-networking": "0.6.1", "nitro-ui-core": "0.6.1", "nitro-ui-dev": "0.6.1", "nitro-ui-renderer": "0.6.1", "nitro-ui-runtime": "0.6.1", "oxc-transform-react": "0.156.0", "oxc-walker": "^1.1.1", "react-refresh": "^0.19.0", "rolldown": "1.3.4", "shiki": "^4.4.3", "source-map-js": "1.3.0" } }, "sha512-1smjC6xykl30m18nYyJBn0qCUjomf2aYxkiocHvC+0/VfGTCvsjD+jpZlLmqzzmcuziStfMkZSD21kIowThdrQ=="],
 
     "nitro-ui-cli": ["nitro-ui-cli@0.6.1", "", { "dependencies": { "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8", "nitro-hermes": "0.6.1", "nitro-networking": "0.6.1", "nitro-ui-bundler": "0.6.1", "nitro-ui-core": "0.6.1", "nitro-ui-dev": "0.6.1", "nitro-ui-harness": "0.6.1", "nitro-ui-layout": "0.6.1", "nitro-ui-layout-starlight": "0.6.1", "nitro-ui-navigation": "0.6.1", "nitro-ui-renderer": "0.6.1", "nitro-ui-runtime": "0.6.1", "nitrogen": "1.0.0-alpha.nightly.137.gd4793c40b8b8", "zod": "4.6.7" }, "bin": { "nitro-ui": "src/bin.js" } }, "sha512-ZMq1wweIs/tkzr6DJtJWqUz5Ufap0uv/giAVZ1QuXeAIRHTza+X+EGzBvyOhf1wFrkmGWa8iJFQPaAvqAcw46g=="],
@@ -302,6 +298,10 @@
     "nitro-ui-renderer": ["nitro-ui-renderer@0.6.1", "", { "dependencies": { "@types/react-reconciler": "0.34.1", "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8", "nitro-ui-core": "0.6.1", "nitro-ui-layout": "0.6.1", "nitro-ui-runtime": "0.6.1", "react": "19.3.0", "react-reconciler": "0.34.0" } }, "sha512-ues6RPe7cGpzV914Rn90s089WmI2gF4zdle1beruZHhfIGOpUQFGPApkDRFMSpR9sBsnZ2Z3p6ZH2RIRQNalUg=="],
 
     "nitro-ui-runtime": ["nitro-ui-runtime@0.6.1", "", { "dependencies": { "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8", "nitro-networking": "0.6.1", "nitro-ui-core": "0.6.1" } }, "sha512-hM+RYhwbZXyuGpeG6anRzpthFWKUx6wdSGY0+B+Kxz2p0ZLg4hayYyxYRq5YdnFedeqZFC0FwuRrh6E6C2GC4w=="],
+
+    "nitro-ui-toast-message": ["nitro-ui-toast-message@workspace:packages/nitro-ui-toast-message"],
+
+    "nitro-ui-toast-message-example": ["nitro-ui-toast-message-example@workspace:example"],
 
     "nitrogen": ["nitrogen@1.0.0-alpha.nightly.137.gd4793c40b8b8", "", { "dependencies": { "chalk": "^5.3.0", "nitro-core": "1.0.0-alpha.nightly.137.gd4793c40b8b8", "ts-morph": "^28.0.0", "yargs": "^18.1.0", "zod": "^4.4.3" }, "bin": { "nitrogen": "bin/nitrogen.js" } }, "sha512-U+/MugSAIfM55gzXCFyND9vb2c4FCOWROr/TlYEHE3Bt+55lXmxEFsmK/ohdGL3n7jiDrrWcR2gf7uf55C9eHw=="],
 

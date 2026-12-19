@@ -4,4 +4,18 @@ All notable changes to `nitro-ui-toast-message` are documented here. The format 
 
 ## [Unreleased]
 
-[Unreleased]: https://github.com/nhonn/nitro-ui-toast-message/commits/main
+## [0.1.0] - 2026-12-19
+
+First release.
+
+### Added
+
+- `toast()` with typed helpers (`toast.success`, `toast.error`, and the other types), `toast.promise`, updates and dismissal by id, and `getToaster().configure()` for app-wide defaults.
+- Toast queue and `Toaster` in C++, shared by iOS and Android: toasts stack and wait their turn per position, and options merge with the configured defaults.
+- iOS presenter (UIKit): a pass-through overlay window with stacking, swipe and tap to dismiss, expiry timers, haptics, Reduce Motion support, and VoiceOver announcements, including for in-place updates.
+- Android presenter: an overlay on the NitroUI Activity with stacking, swipe and tap to dismiss, expiry timers and haptics. It survives Activity recreation.
+- Custom icons through `icon`: a native image name (SF Symbol, asset or drawable), an image URL, or an `ImageLoader`. A toast shows its type icon until the image loads. A failed load is logged and retried on the next toast.
+- Per-toast and default styling with `ToastStyle`. Colors that are not finite or out of range are rejected.
+
+[Unreleased]: https://github.com/nhonn/nitro-ui-toast-message/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/nhonn/nitro-ui-toast-message/releases/tag/v0.1.0

@@ -44,6 +44,18 @@
     "nitro-ui",
     "nitro",
     "nitro-modules",
+    "nitrogen",
+    "toast",
+    "toast-message",
+    "toast-notification",
+    "toaster",
+    "notification",
+    "snackbar",
+    "alert",
+    "native",
+    "swift",
+    "kotlin",
+    "uikit",
     "ios",
     "android"
   ],
@@ -54,7 +66,7 @@
     "url": "git+https://github.com/nhonn/nitro-ui-toast-message.git",
     "directory": "packages/nitro-ui-toast-message"
   },
-  "homepage": "https://github.com/nhonn/nitro-ui-toast-message#readme",
+  "homepage": "https://nitro-ui-toast-message.otterspark.xyz",
   "bugs": {
     "url": "https://github.com/nhonn/nitro-ui-toast-message/issues"
   },

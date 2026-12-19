@@ -3,13 +3,30 @@
 [![CI](https://github.com/nhonn/nitro-ui-toast-message/actions/workflows/ci.yml/badge.svg)](https://github.com/nhonn/nitro-ui-toast-message/actions/workflows/ci.yml)
 [![npm](https://img.shields.io/npm/v/nitro-ui-toast-message)](https://www.npmjs.com/package/nitro-ui-toast-message)
 
-Native, customizable toast messages for [NitroUI](https://nitro-ui.com) apps, built with Nitro 1.0 (`nitro-core` `1.0.0-alpha.nightly.137`).
+[![license](https://img.shields.io/npm/l/nitro-ui-toast-message)](LICENSE)
+
+Native toast notifications for [NitroUI](https://nitro-ui.com) apps on iOS and Android: a shared C++ queue with UIKit (Swift) and Android view (Kotlin) presenters, built with Nitro 1.0 (`nitro-core` `1.0.0-alpha.nightly.137`).
+
+- **One API, two platforms**: `toast`, `toast.success`, `toast.error`, `toast.loading`, `toast.promise`.
+- **Update in place**: reuse an `id` to turn a loading toast into a success or error toast.
+- **Native feel**: stacking animations, swipe to dismiss, haptics, custom icons.
+- **Accessible**: VoiceOver and TalkBack announcements, Reduce Motion, Dynamic Type.
+- **Fast**: runs on the main thread, no bridge serialization.
 
 ```sh
 bun add nitro-ui-toast-message
 ```
 
-Requires `nitro-ui-renderer` 0.6.1 or later. Setup and API: [package README](packages/nitro-ui-toast-message/README.md).
+```ts
+import { toast } from 'nitro-ui-toast-message'
+
+toast.success('Saved', { message: 'Your changes are live.' })
+
+const id = toast.loading('Uploading…')
+toast.success('Uploaded', { id })
+```
+
+Requires `nitro-ui-renderer` 0.6.1 or later. Docs: [nitro-ui-toast-message.otterspark.xyz](https://nitro-ui-toast-message.otterspark.xyz) · setup and full API: [package README](packages/nitro-ui-toast-message/README.md).
 
 | Path                                                                 | Contents                                                                                                                                                                                                                                               |
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

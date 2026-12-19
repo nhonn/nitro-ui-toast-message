@@ -84,12 +84,25 @@ toast.configure({ position: ToastPosition.Top, duration: 4000, maxVisible: 3, of
 | `style`                | `ToastStyle`                           | platform colors         |
 | `enableSwipeToDismiss` | `boolean`                              | config (`true`)         |
 | `enableHaptics`        | `boolean`                              | config (`true`)         |
+| `icon`                 | `string \| ImageLoader`                | type icon               |
 | `showIcon`             | `boolean`                              | `true` except `Default` |
 | `dismissOnPress`       | `boolean`                              | `false`                 |
 | `onPress`              | `() => void`                           |                         |
 | `onDismiss`            | `(reason: ToastDismissReason) => void` | called once per toast   |
 
-`ToastStyle` colors are `0xRRGGBBAA` numbers, like NitroUI's color props: `backgroundColor`, `titleColor`, `messageColor`, `accentColor` (icon and spinner), plus `cornerRadius` in points. Missing colors follow light and dark mode.
+`ToastStyle` colors are `0xRRGGBBAA` numbers, like NitroUI's color props: `backgroundColor`, `titleColor`, `messageColor`, `accentColor` (icon and spinner), plus `cornerRadius` in points. Missing colors follow light and dark mode. Without `backgroundColor`, iOS 26+ draws Liquid Glass (a blur on older iOS). Android defaults to Material 3 colors, using the wallpaper's dynamic colors on Android 12+.
+
+`icon` replaces the type icon:
+
+```ts
+import logo from './assets/logo.svg'
+
+toast('Starred', { icon: 'star.fill' }) // SF Symbol or asset name on iOS, drawable resource on Android
+toast('Synced', { icon: logo }) // imported SVG, PNG, JPEG or WebP
+toast('New follower', { icon: 'https://example.com/avatar.png' }) // PNG or JPEG URL
+```
+
+Named icons are tinted with `accentColor`; images keep their colors. An image or URL shows the type icon until it has loaded. Loading toasts always show their spinner. Image and URL icons work with the `toast` functions; `Toaster.show` takes names only.
 
 `ToasterConfig` sets `position`, `duration`, `maxVisible` (toasts on screen per position; the rest wait in order), `offset` (points from the safe-area edge), `style`, `enableSwipeToDismiss` and `enableHaptics`.
 

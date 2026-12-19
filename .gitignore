@@ -38,3 +38,8 @@ local.properties
 *.provisionprofile
 google-services.json
 GoogleService-Info.plist
+
+# Local agent tooling
+AGENTS.md
+CLAUDE.md
+.claude/settings.json

@@ -19,6 +19,11 @@ export declare class ToastPresenter extends HybridObject {
   present(content: ToastContent, onEvent: (event: ToastEvent) => void): void
   /** Replaces the content of a presented toast and restarts its timer. */
   update(content: ToastContent): void
+  /**
+   * Stores an encoded image (PNG or JPEG) as the icon `name`, and redraws presented toasts that
+   * use it. Until it arrives, those toasts show their type icon.
+   */
+  registerIcon(name: string, data: ArrayBuffer): void
   /** Animates a presented toast out. Unknown keys are ignored. */
   hide(key: number): void
 }

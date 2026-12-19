@@ -77,20 +77,41 @@ Sets defaults for later toasts. Fields you leave out keep their current value.
 | `style`                | `ToastStyle`                           | platform colors         |                                                                |
 | `enableSwipeToDismiss` | `boolean`                              | config                  |                                                                |
 | `enableHaptics`        | `boolean`                              | config                  | Plays a haptic matching the type when the toast appears.       |
-| `showIcon`             | `boolean`                              | `true` except `Default` |                                                                |
+| `icon`                 | `string \| ImageLoader`                | type icon               | See [custom icons](#custom-icons).                             |
+| `showIcon`             | `boolean`                              | `true` except `Default` | Also `true` when `icon` is set.                                |
 | `dismissOnPress`       | `boolean`                              | `false`                 | Dismisses after `onPress`, with reason `Press`.                |
 | `onPress`              | `() => void`                           |                         |                                                                |
 | `onDismiss`            | `(reason: ToastDismissReason) => void` |                         | Called once when the toast leaves. Not called on update.       |
 
 Invalid values throw and leave nothing queued: a negative or non-finite `duration`, `offset` or `cornerRadius`, or a `maxVisible` below 1.
 
+## Custom icons {#custom-icons}
+
+`icon` replaces the type icon. It takes one of three things:
+
+| Value                             | iOS                                       | Android            | Tinted with `accentColor` |
+| --------------------------------- | ----------------------------------------- | ------------------ | ------------------------- |
+| A name                            | SF Symbol, then asset-catalog image       | Drawable resource  | Yes                       |
+| An imported SVG, PNG, JPEG, WebP  | The image                                 | The image          | No                        |
+| An `https://` URL (PNG or JPEG)   | The downloaded image                      | The downloaded image | No                      |
+
+```ts
+import logo from './assets/logo.svg'
+
+toast('Starred', { icon: 'star.fill' })
+toast('Synced', { icon: logo })
+toast('New follower', { icon: 'https://example.com/avatar.png' })
+```
+
+Images and URLs load in the background, once per image; the toast shows its type icon until then. Loading toasts always show their spinner, so `toast.promise` can pass one `icon` for every stage. Images and URLs work with the `toast` functions. `Toaster.show` takes names only.
+
 ## `ToastStyle` {#toaststyle}
 
-Colors are `0xRRGGBBAA` numbers, like NitroUI's color props. Missing fields keep the platform default, which follows light and dark mode.
+Colors are `0xRRGGBBAA` numbers, like NitroUI's color props. Missing fields keep the platform default, which follows light and dark mode. On Android the defaults are Material 3 colors, taken from the wallpaper's dynamic colors on Android 12+.
 
 | Field             | Type     | Description                                         |
 | ----------------- | -------- | --------------------------------------------------- |
-| `backgroundColor` | `number` |                                                     |
+| `backgroundColor` | `number` | Unset: Liquid Glass on iOS 26+, blur on older iOS   |
 | `titleColor`      | `number` |                                                     |
 | `messageColor`    | `number` |                                                     |
 | `accentColor`     | `number` | Tints the icon and spinner. Defaults to the type's color. |

@@ -1,5 +1,6 @@
 package com.margelo.nitro.nitrouitoastmessage
 
+import android.graphics.BitmapFactory
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -9,6 +10,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.FragmentActivity
 import com.facebook.proguard.annotations.DoNotStrip
+import com.margelo.nitro.core.ArrayBuffer
 import com.margelo.nitro.core.Callback
 import com.margelo.nitro.core.callAndForget
 import com.margelo.nitro.renderer.ActivityAttachment
@@ -70,13 +72,26 @@ class HybridToastPresenter : HybridToastPresenterSpec(), ActivityAttachment {
     layout(view.content.position, animated = true)
   }
 
+  override fun registerIcon(name: String, data: ArrayBuffer) {
+    val bytes = data.toByteArray()
+    val bitmap = requireNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size)) { "Toast icon \"$name\" is not a PNG or JPEG image." }
+    ToastIcons.registered[name] = bitmap
+    val positions = HashSet<ToastPosition>()
+    for (view in views.values) if (view.content.icon == name) {
+      view.refreshIcon()
+      positions.add(view.content.position)
+    }
+    // The icon column can rewrap the text, so remeasure those stacks.
+    for (position in positions) layout(position, animated = true)
+  }
+
   override fun hide(key: Double) {
     val view = views[key] ?: return
     forget(view)
     view.cancelExpiry()
     view.isEnabled = false
     val shift = view.height * 0.5f * if (view.content.position == ToastPosition.TOP) -1 else 1
-    view.animate().alpha(0f).translationYBy(shift).scaleX(0.95f).scaleY(0.95f).setDuration(200)
+    view.animate().alpha(0f).translationYBy(shift).scaleX(0.95f).scaleY(0.95f).setDuration(200).setInterpolator(exitInterpolator)
       .withEndAction { (view.parent as? ViewGroup)?.removeView(view) }
       .start()
   }

@@ -6,6 +6,8 @@ final class ToastView: UIView {
   /// Receives taps, swipes and expiry. Set by the presenter before the toast appears.
   var onEvent: ((ToastEvent) -> Void)?
 
+  /// Glass (iOS 26+) or blur behind the content, used when no `backgroundColor` is set.
+  private let material = UIVisualEffectView()
   private let iconView = UIImageView()
   private let spinner = UIActivityIndicatorView(style: .medium)
   private let titleLabel = UILabel()
@@ -22,8 +24,17 @@ final class ToastView: UIView {
     layer.shadowRadius = 12
     layer.shadowOffset = CGSize(width: 0, height: 4)
 
-    iconView.contentMode = .scaleAspectFit
+    material.frame = bounds
+    material.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    // The blur needs clipping for its corner radius; glass shapes itself and clipping cuts its shadow.
+    if #unavailable(iOS 26.0) { material.clipsToBounds = true }
+    material.isUserInteractionEnabled = false
+    addSubview(material)
+
     iconView.setContentHuggingPriority(.required, for: .horizontal)
+    // A fixed box keeps a large custom image from stretching the toast.
+    iconView.widthAnchor.constraint(equalToConstant: 24).isActive = true
+    iconView.heightAnchor.constraint(equalToConstant: 24).isActive = true
     iconView.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 20, weight: .semibold)
     spinner.hidesWhenStopped = true
     titleLabel.font = UIFontMetrics(forTextStyle: .subheadline).scaledFont(for: .systemFont(ofSize: 15, weight: .semibold))
@@ -63,8 +74,26 @@ final class ToastView: UIView {
   func apply(_ content: ToastContent) {
     self.content = content
     let accent = content.accentColor.map(UIColor.init(toastRGBA:)) ?? content.type.accentColor
-    backgroundColor = content.backgroundColor.map(UIColor.init(toastRGBA:)) ?? .secondarySystemGroupedBackground
     layer.cornerRadius = content.cornerRadius
+    if let color = content.backgroundColor {
+      backgroundColor = UIColor(toastRGBA: color)
+      material.effect = nil
+      material.isHidden = true
+    } else {
+      backgroundColor = .clear
+      material.isHidden = false
+      material.layer.cornerRadius = content.cornerRadius
+      if #available(iOS 26.0, *) {
+        material.effect = UIGlassEffect(style: .regular)
+        material.cornerConfiguration = .corners(radius: .fixed(content.cornerRadius))
+      } else {
+        material.effect = UIBlurEffect(style: .systemMaterial)
+      }
+    }
+    // Glass casts its own shadow; a second one makes it look heavy.
+    if #available(iOS 26.0, *) {
+      layer.shadowOpacity = material.isHidden ? 0.15 : 0
+    }
     titleLabel.text = content.title
     titleLabel.textColor = content.titleColor.map(UIColor.init(toastRGBA:)) ?? .label
     messageLabel.text = content.message
@@ -72,15 +101,24 @@ final class ToastView: UIView {
     messageLabel.textColor = content.messageColor.map(UIColor.init(toastRGBA:)) ?? .secondaryLabel
 
     let isLoading = content.type == .loading && content.showIcon
-    let symbol = content.showIcon ? content.type.symbolName : nil
-    iconView.image = symbol.flatMap { UIImage(systemName: $0) }
     iconView.tintColor = accent
-    iconView.isHidden = iconView.image == nil
+    refreshIcon()
     spinner.color = accent
     if isLoading { spinner.startAnimating() } else { spinner.stopAnimating() }
 
     accessibilityLabel = content.message.isEmpty ? content.title : "\(content.title), \(content.message)"
     scheduleExpiry()
+  }
+
+  /// Shows the custom icon when it is available, otherwise the type's symbol.
+  func refreshIcon() {
+    // A loading toast shows its spinner instead, so toast.promise can pass one icon for every stage.
+    let custom = content.showIcon && content.type != .loading ? content.icon.flatMap(ToastIcons.image(named:)) : nil
+    let symbol = content.showIcon ? content.type.symbolName.flatMap { UIImage(systemName: $0) } : nil
+    iconView.image = custom ?? symbol
+    // Symbols keep their point size; images scale down into the box.
+    iconView.contentMode = iconView.image?.isSymbolImage == true ? .center : .scaleAspectFit
+    iconView.isHidden = iconView.image == nil
   }
 
   func cancelExpiry() {

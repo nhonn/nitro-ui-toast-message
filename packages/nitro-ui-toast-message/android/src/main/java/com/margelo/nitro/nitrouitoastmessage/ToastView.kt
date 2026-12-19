@@ -15,6 +15,7 @@ import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -37,6 +38,8 @@ internal class ToastView(context: Context, content: ToastContent) : LinearLayout
   private var dragY = 0f
   private val density = resources.displayMetrics.density
   private val badge = TextView(context)
+  private val customIcon = ImageView(context)
+  private var accent = 0
   private val spinner = ProgressBar(context, null, android.R.attr.progressBarStyleSmall)
   private val title = TextView(context)
   private val message = TextView(context)
@@ -62,16 +65,19 @@ internal class ToastView(context: Context, content: ToastContent) : LinearLayout
 
     badge.background = badgeShape
     badge.gravity = Gravity.CENTER
-    badge.setTextColor(0xFFFFFFFF.toInt())
     badge.setTypeface(Typeface.DEFAULT_BOLD)
     badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
     badge.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     addView(badge, LayoutParams(dp(22), dp(22)).apply { marginEnd = dp(12) })
+    customIcon.scaleType = ImageView.ScaleType.FIT_CENTER
+    customIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    addView(customIcon, LayoutParams(dp(24), dp(24)).apply { marginEnd = dp(12) })
     addView(spinner, LayoutParams(dp(20), dp(20)).apply { marginEnd = dp(12) })
 
-    title.setTypeface(Typeface.DEFAULT_BOLD)
-    title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-    message.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+    // M3 type scale: titleMedium and bodyMedium.
+    title.typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+    title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+    message.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
     val texts = LinearLayout(context).apply { orientation = VERTICAL }
     texts.addView(title)
     texts.addView(message, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(2) })
@@ -82,21 +88,25 @@ internal class ToastView(context: Context, content: ToastContent) : LinearLayout
   fun apply(content: ToastContent) {
     this.content = content
     val isDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-    val titleColor = content.titleColor?.let(ToastColor::fromRgba) ?: if (isDark) 0xFFFFFFFF.toInt() else 0xFF000000.toInt()
-    val accent = content.accentColor?.let(ToastColor::fromRgba) ?: content.type.accentColor ?: titleColor
+    val palette = ToastPalette(context, isDark)
+    val background = content.backgroundColor?.let(ToastColor::fromRgba) ?: palette.surface
+    val titleColor = content.titleColor?.let(ToastColor::fromRgba) ?: palette.onSurface
+    accent = content.accentColor?.let(ToastColor::fromRgba)
+      ?: content.type.accentColor
+      ?: if (content.type == ToastType.ERROR) palette.error else palette.primary
 
     backgroundShape.cornerRadius = content.cornerRadius.toFloat() * density
-    backgroundShape.setColor(content.backgroundColor?.let(ToastColor::fromRgba) ?: if (isDark) 0xFF2C2C2E.toInt() else 0xFFFFFFFF.toInt())
+    backgroundShape.setColor(background)
     title.text = content.title
     title.setTextColor(titleColor)
     message.text = content.message
     message.visibility = if (content.message.isEmpty()) GONE else VISIBLE
-    message.setTextColor(content.messageColor?.let(ToastColor::fromRgba) ?: if (isDark) 0xFFAEAEB2.toInt() else 0xFF6C6C70.toInt())
+    message.setTextColor(content.messageColor?.let(ToastColor::fromRgba) ?: palette.onSurfaceVariant)
 
-    val glyph = if (content.showIcon) content.type.glyph else null
-    badge.text = glyph
-    badge.visibility = if (glyph == null) GONE else VISIBLE
     badgeShape.setColor(accent)
+    refreshIcon()
+    // The glyph is cut out in the container color so it reads on light and dark accents alike.
+    badge.setTextColor(background)
     spinner.visibility = if (content.showIcon && content.type == ToastType.LOADING) VISIBLE else GONE
     spinner.indeterminateTintList = ColorStateList.valueOf(accent)
 
@@ -108,7 +118,19 @@ internal class ToastView(context: Context, content: ToastContent) : LinearLayout
   fun moveTo(y: Float, animated: Boolean) {
     stackY = y
     if (isDragging || isSwipedAway) return
-    if (animated) animate().translationY(y).setDuration(300).start() else translationY = y
+    if (animated) animate().translationY(y).setDuration(350).setInterpolator(SpringInterpolator(350)).start() else translationY = y
+  }
+
+  /** Shows the custom icon when it is available, otherwise the type's badge. */
+  fun refreshIcon() {
+    // A loading toast shows its spinner instead, so toast.promise can pass one icon for every stage.
+    val custom = if (content.showIcon && content.type != ToastType.LOADING) content.icon?.let { ToastIcons.resolve(context, it) } else null
+    customIcon.setImageDrawable(custom?.first)
+    customIcon.imageTintList = if (custom?.second == true) ColorStateList.valueOf(accent) else null
+    customIcon.visibility = if (custom == null) GONE else VISIBLE
+    val glyph = if (content.showIcon && custom == null) content.type.glyph else null
+    badge.text = glyph
+    badge.visibility = if (glyph == null) GONE else VISIBLE
   }
 
   fun cancelExpiry() {
@@ -189,13 +211,13 @@ internal class ToastView(context: Context, content: ToastContent) : LinearLayout
       cancelExpiry()
       onEvent?.invoke(ToastEvent.SWIPED)
       val distance = (rootView.width + width).toFloat()
-      val animation = animate().alpha(0f).setDuration(200)
+      val animation = animate().alpha(0f).setDuration(200).setInterpolator(exitInterpolator)
       if (horizontal) animation.translationX(if (dx < 0) -distance else distance)
       else animation.translationY(stackY + edgeSign * distance)
       animation.withEndAction { (parent as? ViewGroup)?.removeView(this) }.start()
     } else {
       dragY = 0f
-      animate().translationX(0f).translationY(stackY).alpha(1f).setDuration(250).start()
+      animate().translationX(0f).translationY(stackY).alpha(1f).setDuration(350).setInterpolator(SpringInterpolator(350)).start()
       scheduleExpiry()
     }
   }

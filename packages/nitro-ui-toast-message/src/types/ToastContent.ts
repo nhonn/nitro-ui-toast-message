@@ -25,4 +25,6 @@ export interface ToastContent {
   titleColor?: number
   messageColor?: number
   accentColor?: number
+  /** Name of a native image, or of one sent with {@linkcode ToastPresenter.registerIcon}. */
+  icon?: string
 }

@@ -51,6 +51,20 @@ final class HybridToastPresenter: HybridToastPresenterSpec {
     layout(stackAt: view.content.position, animated: true)
   }
 
+  func registerIcon(name: String, data: ArrayBuffer) throws {
+    guard let image = UIImage(data: data.toData(copyIfNeeded: true), scale: UITraitCollection.current.displayScale) else {
+      throw RuntimeError("Toast icon \"\(name)\" is not a PNG or JPEG image.")
+    }
+    ToastIcons.registered[name] = image
+    var positions = Set<ToastPosition>()
+    for view in views.values where view.content.icon == name {
+      view.refreshIcon()
+      positions.insert(view.content.position)
+    }
+    // The icon column can rewrap the text, so remeasure those stacks.
+    for position in positions { layout(stackAt: position, animated: true) }
+  }
+
   func hide(key: Double) throws {
     guard let view = views[key] else { return }
     forget(view)

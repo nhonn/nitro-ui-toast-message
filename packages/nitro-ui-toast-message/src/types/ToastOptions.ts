@@ -25,7 +25,13 @@ export interface ToastOptions {
   enableSwipeToDismiss?: boolean
   /** Plays a haptic matching the {@linkcode ToastType} when the toast appears. */
   enableHaptics?: boolean
-  /** Hides the type icon. Default: `true` for every type but `Default`. */
+  /**
+   * Replaces the type icon with a native image name: an SF Symbol or asset-catalog image on iOS,
+   * a drawable resource on Android. Named icons are tinted with `accentColor`. The `toast`
+   * functions also take an image URL or an `ImageLoader` (an imported SVG or PNG).
+   */
+  icon?: string
+  /** Hides the type icon. Default: `true` for every type but `Default`, and whenever `icon` is set. */
   showIcon?: boolean
   /** Dismisses the toast with {@linkcode ToastDismissReason.Press} after `onPress`. Default: `false`. */
   dismissOnPress?: boolean

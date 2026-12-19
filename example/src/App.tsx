@@ -8,6 +8,7 @@ import {
   useSafeAreaInsets,
 } from 'nitro-ui-renderer'
 
+import sparkles from './assets/sparkles.svg'
 import { Button } from './Button'
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
@@ -46,6 +47,37 @@ export function App() {
       }),
     [],
   )
+  const symbolIcon = useCallback(
+    () =>
+      toast('Starred', {
+        message: 'SF Symbol on iOS. Android looks for a drawable named "star.fill".',
+        icon: 'star.fill',
+        style: { accentColor: 0xffb300ff },
+      }),
+    [],
+  )
+  const svgIcon = useCallback(
+    () => toast.success('Feature unlocked', { message: 'Bundled SVG icon.', icon: sparkles }),
+    [],
+  )
+  const urlIcon = useCallback(
+    () =>
+      toast('New follower', {
+        message: 'Icon downloaded from a URL.',
+        icon: 'https://avatars.githubusercontent.com/u/9919?s=96',
+        style: { cornerRadius: 24 },
+      }),
+    [],
+  )
+  const promiseIcon = useCallback(() => {
+    toast
+      .promise(
+        wait(1500),
+        { loading: 'Publishing…', success: 'Published', error: 'Publish failed' },
+        { icon: sparkles },
+      )
+      .catch(() => {})
+  }, [])
   const burst = useCallback(() => {
     for (let i = 1; i <= 6; i++) toast.info(`Queued toast ${i}`, { duration: 1500 })
   }, [])
@@ -70,6 +102,10 @@ export function App() {
         <Button title="Error (tap to dismiss)" onPress={error} />
         <Button title="Promise" onPress={promise} />
         <Button title="Custom, bottom" onPress={custom} />
+        <Button title="Icon: SF Symbol / drawable" onPress={symbolIcon} />
+        <Button title="Icon: bundled SVG" onPress={svgIcon} />
+        <Button title="Icon: image URL" onPress={urlIcon} />
+        <Button title="Promise with icon" onPress={promiseIcon} />
         <Button title="Queue 6 toasts" onPress={burst} />
         <Button title="Dismiss all" onPress={dismissAll} />
       </ScrollViewContent>

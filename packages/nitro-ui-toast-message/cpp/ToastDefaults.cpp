@@ -71,10 +71,10 @@ ToastContent ToastDefaults::resolve(double key, const ToastOptions& options) con
 
   return ToastContent(key, type, options.position.value_or(position), options.title, options.message.value_or(""), resolvedDuration,
                       offset, firstOf(own.cornerRadius, style.cornerRadius).value_or(kDefaultCornerRadius),
-                      options.showIcon.value_or(type != ToastType::DEFAULT),
+                      options.showIcon.value_or(type != ToastType::DEFAULT || options.icon.has_value()),
                       options.enableSwipeToDismiss.value_or(enableSwipeToDismiss), options.enableHaptics.value_or(enableHaptics),
                       firstOf(own.backgroundColor, style.backgroundColor), firstOf(own.titleColor, style.titleColor),
-                      firstOf(own.messageColor, style.messageColor), firstOf(own.accentColor, style.accentColor));
+                      firstOf(own.messageColor, style.messageColor), firstOf(own.accentColor, style.accentColor), options.icon);
 }
 
 } // namespace margelo::nitro::nitrouitoastmessage

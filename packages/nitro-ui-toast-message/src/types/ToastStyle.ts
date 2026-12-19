@@ -5,6 +5,7 @@
  * @see {@linkcode ToastOptions.style}
  */
 export interface ToastStyle {
+  /** Unset: Liquid Glass on iOS 26+, a system blur on older iOS. */
   backgroundColor?: number
   titleColor?: number
   messageColor?: number

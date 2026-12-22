@@ -9,7 +9,7 @@
     "example"
   ],
   "scripts": {
-    "postinstall": "bun run specs",
+    "postinstall": "git config core.hooksPath .githooks || true; bun run specs",
     "specs": "bun run --cwd packages/nitro-ui-toast-message specs",
     "typecheck": "bun run --cwd packages/nitro-ui-toast-message typecheck && bun run --cwd example typecheck",
     "test": "cd packages/nitro-ui-toast-message && bun test --pass-with-no-tests",

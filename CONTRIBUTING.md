@@ -31,6 +31,8 @@ bun run typecheck
 bun run test
 ```
 
+`bun install` sets up a pre-commit hook (`.githooks/pre-commit`) that runs the lint, format and typecheck checks.
+
 `bun run test` runs the TypeScript unit tests, `src/**/*.test.ts`. Native behaviour is covered by [nitro-ui-harness](https://www.npmjs.com/package/nitro-ui-harness) tests in `example/__tests__`, which run inside the example app:
 
 ```sh

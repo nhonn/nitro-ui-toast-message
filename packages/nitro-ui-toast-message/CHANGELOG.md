@@ -4,6 +4,10 @@ All notable changes to `nitro-ui-toast-message` are documented here. The format 
 
 ## [Unreleased]
 
+### Changed
+
+- The example app now uses NitroUI 0.7.0. The `nitro-ui-renderer` peer range `>=0.6.1` already covers it, and NitroUI 0.7.0 still pins `nitro-core` `1.0.0-alpha.nightly.137.gd4793c40b8b8`, so no API or native changes.
+
 ## [0.2.0] - 2026-12-19
 
 ### Added
